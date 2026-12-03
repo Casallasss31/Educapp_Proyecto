@@ -9,25 +9,25 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('estudiante', function (Blueprint $table) {
-            $table->increments('Id_Estudiante');
+            $table->increments('id_estudiante'); 
 
             $table->unsignedInteger('Id_usuario')->nullable();
-
-            $table->unsignedInteger('Id_acudiente')->nullable();
-
-            $table->unsignedInteger('Id_Curso')->nullable();
+            $table->unsignedInteger('id_acudiente')->nullable();
+            $table->unsignedInteger('Id_curso')->nullable();
 
             $table->foreign('Id_usuario')
-                ->references('Id_usuario')
-                ->on('usuarios');
+                  ->references('Id_usuario')
+                  ->on('usuarios');
 
-            $table->foreign('Id_acudiente')
-                ->references('Id_Acudiente')
-                ->on('acudiente');
+            $table->foreign('id_acudiente')
+                  ->references('id_acudiente') 
+                  ->on('acudiente');
 
-            $table->foreign('Id_Curso')
-                ->references('Id_Curso')
-                ->on('curso');
+            $table->foreign('Id_curso')
+                  ->references('id_curso')
+                  ->on('curso');
+
+            $table->timestamps();
         });
     }
 

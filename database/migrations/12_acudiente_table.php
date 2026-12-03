@@ -9,14 +9,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('acudiente', function (Blueprint $table) {
+            $table->increments('id_acudiente');
 
-            $table->increments('Id_Acudiente');
+            $table->unsignedInteger('Id_usuario')->nullable(); 
             
-            $table->unsignedInteger('Id_usuario')->nullable();
-
             $table->foreign('Id_usuario')
-                ->references('Id_usuario')
-                ->on('usuarios');
+                  ->references('Id_usuario')
+                  ->on('usuarios');
+
+            $table->timestamps();
         });
     }
 

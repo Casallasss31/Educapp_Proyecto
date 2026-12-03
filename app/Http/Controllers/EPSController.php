@@ -2,18 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AuthorizesWithPermissions;
 use App\Http\Requests\EPSRequest;
 use App\Services\EPSService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controllers\HasMiddleware;
 
-class EPSController extends Controller
+class EPSController extends Controller implements HasMiddleware
 {
+    use AuthorizesWithPermissions;
+
     protected EPSService $epsService;
 
     public function __construct(EPSService $epsService)
     {
         $this->epsService = $epsService;
     }
+
+    // PERMISOS
+
+    public static function permissions(): array
+    {
+        return [
+            'index'   => 'eps.view',
+            'show'    => 'eps.view',
+            'store'   => 'eps.create',
+            'update'  => 'eps.update',
+            'destroy' => 'eps.delete',
+        ];
+    }
+
+    // CONSULTAR TODAS LAS EPS
 
     public function index(): JsonResponse
     {
@@ -24,6 +43,8 @@ class EPSController extends Controller
             'datos' => $eps
         ], 200);
     }
+
+    // CONSULTAR EPS POR ID
 
     public function show(int $id): JsonResponse
     {
@@ -41,6 +62,8 @@ class EPSController extends Controller
         ], 200);
     }
 
+    // CREAR EPS
+
     public function store(EPSRequest $request): JsonResponse
     {
         $eps = $this->epsService->create(
@@ -52,6 +75,8 @@ class EPSController extends Controller
             'datos' => $eps
         ], 201);
     }
+
+    // ACTUALIZAR EPS
 
     public function update(EPSRequest $request, int $id): JsonResponse
     {
@@ -71,6 +96,8 @@ class EPSController extends Controller
             'datos' => $eps
         ], 200);
     }
+
+    // ELIMINAR EPS
 
     public function destroy(int $id): JsonResponse
     {
