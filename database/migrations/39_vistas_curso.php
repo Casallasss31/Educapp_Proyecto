@@ -7,42 +7,69 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Vista 1: Estructura del Curso (Cruzando con Grado)
+        // Vista 1: Estructura del curso
         DB::statement("
             CREATE OR REPLACE VIEW vista_curso_detalle AS
-            SELECT 
-                c.id_curso AS curso_id,
-                c.nombre_curso AS curso_nombre,
-                g.id_grado AS grado_id,
-                g.nombre_grado AS grado_nombre
+            SELECT
+                c.Id_Curso AS curso_id,
+                CONCAT_WS(
+                    ' - ',
+                    g.Nombre_Grado,
+                    CONCAT('Curso ', c.Id_Curso),
+                    c.`Año`
+                ) AS curso_nombre,
+                g.Id_Grado AS grado_id,
+                g.Nombre_Grado AS grado_nombre
             FROM curso c
-            LEFT JOIN grado g ON c.id_grado = g.id_grado;
+            LEFT JOIN grado g
+                ON c.Id_grado = g.Id_Grado;
         ");
 
-        // Vista 2: Población Estudiantil por Curso (Conteo de cupos/matrículas)
+        // Vista 2: Poblacion estudiantil por curso
         DB::statement("
             CREATE OR REPLACE VIEW vista_curso_estudiantes AS
-            SELECT 
-                c.id_curso AS curso_id,
-                c.nombre_curso AS curso_nombre,
-                g.nombre_grado AS grado_nombre,
-                COUNT(m.id_matricula) AS total_estudiantes_matriculados
+            SELECT
+                c.Id_Curso AS curso_id,
+                CONCAT_WS(
+                    ' - ',
+                    g.Nombre_Grado,
+                    CONCAT('Curso ', c.Id_Curso),
+                    c.`Año`
+                ) AS curso_nombre,
+                g.Nombre_Grado AS grado_nombre,
+                COUNT(DISTINCT m.Id_estudiante)
+                    AS total_estudiantes_matriculados
             FROM curso c
-            LEFT JOIN grado g ON c.id_grado = g.id_grado
-            LEFT JOIN matricula m ON m.id_curso = c.id_curso
-            GROUP BY c.id_curso, c.nombre_curso, g.nombre_grado;
+            LEFT JOIN grado g
+                ON c.Id_grado = g.Id_Grado
+            LEFT JOIN estudiante e
+                ON e.Id_curso = c.Id_Curso
+            LEFT JOIN matricula m
+                ON m.Id_estudiante = e.id_estudiante
+            GROUP BY
+                c.Id_Curso,
+                c.`Año`,
+                g.Nombre_Grado;
         ");
 
-        // Vista 3: Oferta Académica Ordenada
+        // Vista 3: Oferta academica ordenada
         DB::statement("
             CREATE OR REPLACE VIEW vista_curso_resumen AS
-            SELECT 
-                c.id_curso AS curso_id,
-                c.nombre_curso AS curso_nombre,
-                g.nombre_grado AS grado_nombre
+            SELECT
+                c.Id_Curso AS curso_id,
+                CONCAT_WS(
+                    ' - ',
+                    g.Nombre_Grado,
+                    CONCAT('Curso ', c.Id_Curso),
+                    c.`Año`
+                ) AS curso_nombre,
+                g.Nombre_Grado AS grado_nombre
             FROM curso c
-            LEFT JOIN grado g ON c.id_grado = g.id_grado
-            ORDER BY g.id_grado ASC, c.nombre_curso ASC;
+            LEFT JOIN grado g
+                ON c.Id_grado = g.Id_Grado
+            ORDER BY
+                g.Id_Grado ASC,
+                curso_nombre ASC;
         ");
     }
 

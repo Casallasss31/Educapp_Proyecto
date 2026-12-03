@@ -7,37 +7,39 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Vista 1: Perfil Directivo
+        // Vista 1: Perfil directivo
         DB::statement("
             CREATE OR REPLACE VIEW vista_rector_perfil AS
-            SELECT 
-                r.id_rector AS rector_id,
-                u.id_usuario AS usuario_id,
-                u.nombre AS rector_nombre,
-                u.apellido AS rector_apellido,
-                u.correo AS rector_correo,
-                u.telefono AS rector_telefono
+            SELECT
+                r.Id_Rector AS rector_id,
+                u.Id_usuario AS usuario_id,
+                u.Nombres AS rector_nombre,
+                u.Apellidos AS rector_apellido,
+                u.Correo AS rector_correo,
+                u.Numero_Telefono AS rector_telefono
             FROM rector r
-            LEFT JOIN usuarios u ON r.id_usuario = u.id_usuario;
+            LEFT JOIN usuarios u
+                ON r.Id_usuario = u.Id_usuario;
         ");
 
-        // Vista 2: Gestión Institucional (Control operativo)
+        // Vista 2: Gestion institucional
         DB::statement("
             CREATE OR REPLACE VIEW vista_rector_gestion AS
-            SELECT 
-                r.id_rector AS rector_id,
-                u.nombre || ' ' || u.apellido AS nombre_rector,
+            SELECT
+                r.Id_Rector AS rector_id,
+                CONCAT(u.Nombres, ' ', u.Apellidos) AS nombre_rector,
                 'Activo en funciones directivas' AS estado_gestion
             FROM rector r
-            LEFT JOIN usuarios u ON r.id_usuario = u.id_usuario;
+            LEFT JOIN usuarios u
+                ON r.Id_usuario = u.Id_usuario;
         ");
 
-        // Vista 3: Resumen de Autoridad
+        // Vista 3: Resumen de autoridad
         DB::statement("
             CREATE OR REPLACE VIEW vista_rector_resumen AS
-            SELECT 
-                id_rector AS rector_id,
-                id_usuario AS usuario_id
+            SELECT
+                Id_Rector AS rector_id,
+                Id_usuario AS usuario_id
             FROM rector;
         ");
     }

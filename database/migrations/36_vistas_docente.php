@@ -7,46 +7,56 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Vista 1: Perfil Integral del Docente (Cruzando usuario y profesión)
+        // Vista 1: Perfil integral del docente
         DB::statement("
             CREATE OR REPLACE VIEW vista_docente_perfil AS
-            SELECT 
-                d.id_docente AS docente_id,
-                u.id_usuario AS usuario_id,
-                u.nombre AS docente_nombre,
-                u.apellido AS docente_apellido,
-                u.correo AS docente_correo,
-                u.telefono AS docente_telefono,
-                p.nombre_profesion AS profesion_nombre
+            SELECT
+                d.Id_Docente AS docente_id,
+                u.Id_usuario AS usuario_id,
+                u.Nombres AS docente_nombre,
+                u.Apellidos AS docente_apellido,
+                u.Correo AS docente_correo,
+                u.Numero_Telefono AS docente_telefono,
+                p.Nombre_Profesion AS profesion_nombre
             FROM docente d
-            LEFT JOIN usuarios u ON d.id_usuario = u.id_usuario
-            LEFT JOIN profesion p ON d.id_profesion = p.id_profesion;
+            LEFT JOIN usuarios u
+                ON d.Id_usuario = u.Id_usuario
+            LEFT JOIN profesion p
+                ON d.Id_profesion = p.Id_Profesion;
         ");
 
-        // Vista 2: Asignación Académica (Docentes por horario/materia si aplica)
+        // Vista 2: Asignacion academica
         DB::statement("
             CREATE OR REPLACE VIEW vista_docente_asignacion AS
-            SELECT 
-                d.id_docente AS docente_id,
-                u.nombre AS docente_nombre,
-                u.apellido AS docente_apellido,
-                COUNT(h.id_horario) AS total_clases_asignadas
+            SELECT
+                d.Id_Docente AS docente_id,
+                u.Nombres AS docente_nombre,
+                u.Apellidos AS docente_apellido,
+                COUNT(h.Id_Horario_Academico) AS total_clases_asignadas
             FROM docente d
-            LEFT JOIN usuarios u ON d.id_usuario = u.id_usuario
-            LEFT JOIN horario_academico h ON h.id_docente = d.id_docente
-            GROUP BY d.id_docente, u.nombre, u.apellido;
+            LEFT JOIN usuarios u
+                ON d.Id_usuario = u.Id_usuario
+            LEFT JOIN curso c
+                ON c.Id_docente = d.Id_Docente
+            LEFT JOIN horario_academico h
+                ON h.Id_curso = c.Id_Curso
+            GROUP BY
+                d.Id_Docente,
+                u.Nombres,
+                u.Apellidos;
         ");
 
-        // Vista 3: Resumen del Personal Docente
+        // Vista 3: Resumen del personal docente
         DB::statement("
             CREATE OR REPLACE VIEW vista_docente_resumen AS
-            SELECT 
-                d.id_docente AS docente_id,
-                u.nombre || ' ' || u.apellido AS nombre_completo,
-                u.correo AS correo_contacto
+            SELECT
+                d.Id_Docente AS docente_id,
+                CONCAT(u.Nombres, ' ', u.Apellidos) AS nombre_completo,
+                u.Correo AS correo_contacto
             FROM docente d
-            LEFT JOIN usuarios u ON d.id_usuario = u.id_usuario
-            ORDER BY u.apellido ASC;
+            LEFT JOIN usuarios u
+                ON d.Id_usuario = u.Id_usuario
+            ORDER BY u.Apellidos ASC;
         ");
     }
 

@@ -2,47 +2,88 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        // Vista 1: Emisión de Certificados (Cruzando con estudiante y tipo)
+        // Identificar la columna del tipo de certificado
+        $tipoCertificado = 'NULL';
+
+        foreach ([
+            'Nombre_Tipo_Certificado',
+            'Nombre_Certificado',
+            'Tipo_Certificado',
+            'Nombre'
+        ] as $columna) {
+            if (Schema::hasColumn('tipo_certificado', $columna)) {
+                $tipoCertificado = "tc.`{$columna}`";
+                break;
+            }
+        }
+
+        // Identificar la fecha de emision
+        $fechaEmision = 'NULL';
+
+        foreach ([
+            'Fecha_Emision',
+            'Fecha_Expedicion',
+            'created_at'
+        ] as $columna) {
+            if (Schema::hasColumn('certificado', $columna)) {
+                $fechaEmision = "c.`{$columna}`";
+                break;
+            }
+        }
+
+        // Vista 1: Emision de certificados
         DB::statement("
             CREATE OR REPLACE VIEW vista_certificado_detalle AS
-            SELECT 
-                c.id_certificado AS certificado_id,
-                tc.nombre_certificado AS tipo_certificado,
-                u.nombre || ' ' || u.apellido AS estudiante_nombre_completo,
-                c.created_at AS fecha_emision
+            SELECT
+                c.Id_Certificado AS certificado_id,
+                {$tipoCertificado} AS tipo_certificado,
+                CONCAT(u.Nombres, ' ', u.Apellidos)
+                    AS estudiante_nombre_completo,
+                {$fechaEmision} AS fecha_emision
             FROM certificado c
-            LEFT JOIN tipo_certificado tc ON c.id_tipo_certificado = tc.id_tipo_certificado
-            LEFT JOIN estudiante e ON c.id_estudiante = e.id_estudiante
-            LEFT JOIN usuarios u ON e.id_usuario = u.id_usuario;
+            LEFT JOIN tipo_certificado tc
+                ON c.Id_Tipo_Certificado = tc.Id_Tipo_Certificado
+            LEFT JOIN estudiante e
+                ON c.Id_estudiante = e.id_estudiante
+            LEFT JOIN usuarios u
+                ON e.Id_usuario = u.Id_usuario;
         ");
 
-        // Vista 2: Demanda de Trámites por Estudiante
+        // Vista 2: Demanda de tramites por estudiante
         DB::statement("
             CREATE OR REPLACE VIEW vista_certificado_conteo AS
-            SELECT 
+            SELECT
                 e.id_estudiante AS estudiante_id,
-                u.nombre || ' ' || u.apellido AS estudiante_nombre_completo,
-                COUNT(c.id_certificado) AS total_certificados_solicitados
+                CONCAT(u.Nombres, ' ', u.Apellidos)
+                    AS estudiante_nombre_completo,
+                COUNT(c.Id_Certificado)
+                    AS total_certificados_solicitados
             FROM estudiante e
-            LEFT JOIN usuarios u ON e.id_usuario = u.id_usuario
-            LEFT JOIN certificado c ON c.id_estudiante = e.id_estudiante
-            GROUP BY e.id_estudiante, u.nombre, u.apellido;
+            LEFT JOIN usuarios u
+                ON e.Id_usuario = u.Id_usuario
+            LEFT JOIN certificado c
+                ON c.Id_estudiante = e.id_estudiante
+            GROUP BY
+                e.id_estudiante,
+                u.Nombres,
+                u.Apellidos;
         ");
 
-        // Vista 3: Historial Documental General
+        // Vista 3: Historial documental general
         DB::statement("
             CREATE OR REPLACE VIEW vista_certificado_resumen AS
-            SELECT 
-                id_certificado AS certificado_id,
-                id_estudiante AS estudiante_id,
-                id_tipo_certificado AS tipo_id
+            SELECT
+                Id_Certificado AS certificado_id,
+                Id_estudiante AS estudiante_id,
+                Id_Tipo_Certificado AS tipo_id
             FROM certificado
-            ORDER BY id_certificado DESC;
+            ORDER BY Id_Certificado DESC;
         ");
     }
 

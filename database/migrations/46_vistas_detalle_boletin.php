@@ -7,46 +7,62 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Vista 1: Detalle de Calificaciones (Cruzando boletín, materia y nota)
+        // Vista 1: Detalle de calificaciones
         DB::statement("
             CREATE OR REPLACE VIEW vista_detalle_boletin_integral AS
-            SELECT 
-                db.id_detalle_boletin AS detalle_boletin_id,
-                b.id_boletin AS boletin_id,
-                u.nombre || ' ' || u.apellido AS estudiante_nombre_completo,
-                m.nombre_materia AS materia_nombre,
-                n.calificacion AS nota_obtenida,
-                db.observaciones AS observaciones_academicas
+            SELECT
+                db.Id_detalle_boletin AS detalle_boletin_id,
+                b.Id_Boletin AS boletin_id,
+                CONCAT(u.Nombres, ' ', u.Apellidos)
+                    AS estudiante_nombre_completo,
+                m.Nombre_Materia AS materia_nombre,
+                n.Valor_Nota AS nota_obtenida,
+                b.Observacion AS observaciones_academicas
             FROM detalle_boletin db
-            LEFT JOIN boletin b ON db.id_boletin = b.id_boletin
-            LEFT JOIN estudiante e ON b.id_estudiante = e.id_estudiante
-            LEFT JOIN usuarios u ON e.id_usuario = u.id_usuario
-            LEFT JOIN materia m ON db.id_materia = m.id_materia
-            LEFT JOIN nota n ON db.id_nota = n.id_nota;
+            LEFT JOIN boletin b
+                ON db.Id_boletin = b.Id_Boletin
+            LEFT JOIN estudiante e
+                ON b.Id_estudiante = e.id_estudiante
+            LEFT JOIN usuarios u
+                ON e.Id_usuario = u.Id_usuario
+            LEFT JOIN materia m
+                ON b.Id_materia = m.Id_Materia
+            LEFT JOIN nota n
+                ON m.Id_nota = n.Id_Nota;
         ");
 
-        // Vista 2: Análisis de Desempeño por Materia
+        // Vista 2: Analisis de desempeno por materia
         DB::statement("
             CREATE OR REPLACE VIEW vista_detalle_boletin_analisis AS
-            SELECT 
-                m.id_materia AS materia_id,
-                m.nombre_materia AS materia_nombre,
-                COUNT(db.id_detalle_boletin) AS total_evaluaciones_registradas
+            SELECT
+                m.Id_Materia AS materia_id,
+                m.Nombre_Materia AS materia_nombre,
+                COUNT(db.Id_detalle_boletin)
+                    AS total_evaluaciones_registradas
             FROM detalle_boletin db
-            LEFT JOIN materia m ON db.id_materia = m.id_materia
-            GROUP BY m.id_materia, m.nombre_materia;
+            LEFT JOIN boletin b
+                ON db.Id_boletin = b.Id_Boletin
+            LEFT JOIN materia m
+                ON b.Id_materia = m.Id_Materia
+            GROUP BY
+                m.Id_Materia,
+                m.Nombre_Materia;
         ");
 
-        // Vista 3: Consolidado Académico de Auditoría
+        // Vista 3: Consolidado academico de auditoria
         DB::statement("
             CREATE OR REPLACE VIEW vista_detalle_boletin_resumen AS
-            SELECT 
-                id_detalle_boletin AS detalle_boletin_id,
-                id_boletin AS boletin_id,
-                id_materia AS materia_id,
-                id_nota AS nota_id
-            FROM detalle_boletin
-            ORDER BY id_detalle_boletin ASC;
+            SELECT
+                db.Id_detalle_boletin AS detalle_boletin_id,
+                db.Id_boletin AS boletin_id,
+                b.Id_materia AS materia_id,
+                m.Id_nota AS nota_id
+            FROM detalle_boletin db
+            LEFT JOIN boletin b
+                ON db.Id_boletin = b.Id_Boletin
+            LEFT JOIN materia m
+                ON b.Id_materia = m.Id_Materia
+            ORDER BY db.Id_detalle_boletin ASC;
         ");
     }
 

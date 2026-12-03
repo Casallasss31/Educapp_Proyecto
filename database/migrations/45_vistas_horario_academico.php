@@ -7,44 +7,60 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Vista 1: Programación de Clases (Cruzando curso, materia y docente)
+        // Vista 1: Programacion de clases
         DB::statement("
             CREATE OR REPLACE VIEW vista_horario_detalle AS
-            SELECT 
-                h.id_horario AS horario_id,
-                c.nombre_curso AS curso_nombre,
-                m.nombre_materia AS materia_nombre,
-                u.nombre || ' ' || u.apellido AS docente_nombre_completo,
-                h.dia AS dia_semana,
-                h.hora_inicio AS hora_inicio,
-                h.hora_fin AS hora_fin
+            SELECT
+                h.Id_Horario_Academico AS horario_id,
+                CASE
+                    WHEN c.Id_Curso IS NULL THEN NULL
+                    ELSE CONCAT_WS(
+                        ' - ',
+                        g.Nombre_Grado,
+                        CONCAT('Curso ', c.Id_Curso),
+                        c.`Año`
+                    )
+                END AS curso_nombre,
+                m.Nombre_Materia AS materia_nombre,
+                CONCAT(u.Nombres, ' ', u.Apellidos)
+                    AS docente_nombre_completo,
+                h.Dias_semana AS dia_semana,
+                h.Hora_inicio AS hora_inicio,
+                h.Horario_final AS hora_fin
             FROM horario_academico h
-            LEFT JOIN curso c ON h.id_curso = c.id_curso
-            LEFT JOIN materia m ON h.id_materia = m.id_materia
-            LEFT JOIN docente d ON h.id_docente = d.id_docente
-            LEFT JOIN usuarios u ON d.id_usuario = u.id_usuario;
+            LEFT JOIN curso c
+                ON h.Id_curso = c.Id_Curso
+            LEFT JOIN grado g
+                ON c.Id_grado = g.Id_Grado
+            LEFT JOIN materia m
+                ON h.Id_materia = m.Id_Materia
+            LEFT JOIN docente d
+                ON c.Id_docente = d.Id_Docente
+            LEFT JOIN usuarios u
+                ON d.Id_usuario = u.Id_usuario;
         ");
 
-        // Vista 2: Distribución por Día de la Semana
+        // Vista 2: Distribucion por dia de la semana
         DB::statement("
             CREATE OR REPLACE VIEW vista_horario_distribucion AS
-            SELECT 
-                h.dia AS dia_semana,
-                COUNT(h.id_horario) AS total_clases_programadas
+            SELECT
+                h.Dias_semana AS dia_semana,
+                COUNT(h.Id_Horario_Academico)
+                    AS total_clases_programadas
             FROM horario_academico h
-            GROUP BY h.dia;
+            GROUP BY h.Dias_semana;
         ");
 
-        // Vista 3: Resumen Logístico de Horarios
+        // Vista 3: Resumen logistico de horarios
         DB::statement("
             CREATE OR REPLACE VIEW vista_horario_resumen AS
-            SELECT 
-                id_horario AS horario_id,
-                id_curso AS curso_id,
-                id_materia AS materia_id,
-                dia AS dia_semana
+            SELECT
+                Id_Horario_Academico AS horario_id,
+                Id_curso AS curso_id,
+                Id_materia AS materia_id,
+                Dias_semana AS dia_semana
             FROM horario_academico
-            ORDER BY dia ASC;
+            ORDER BY Dias_semana ASC;
         ");
     }
 

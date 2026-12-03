@@ -7,48 +7,57 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Vista 1: Perfil Integral 360° (Cruzando rol, eps, grupo sanguíneo y barrio)
+        // Vista 1: Perfil integral del usuario
         DB::statement("
             CREATE OR REPLACE VIEW vista_usuarios_integral AS
-            SELECT 
-                u.id_usuario AS usuario_id,
-                u.nombre AS usuario_nombre,
-                u.apellido AS usuario_apellido,
-                u.correo AS usuario_correo,
-                r.nombre_rol AS rol_nombre,
-                e.nombre_eps AS eps_nombre,
-                gs.tipo_sangre AS grupo_sanguineo,
-                b.nombre_barrio AS barrio_nombre
+            SELECT
+                u.Id_usuario AS usuario_id,
+                u.Nombres AS usuario_nombre,
+                u.Apellidos AS usuario_apellido,
+                u.Correo AS usuario_correo,
+                r.Tipo AS rol_nombre,
+                e.Nombre_Eps AS eps_nombre,
+                CONCAT(gs.Grupo, ' ', gs.RH) AS grupo_sanguineo,
+                b.Nombre_Barrio AS barrio_nombre
             FROM usuarios u
-            LEFT JOIN rol r ON u.id_rol = r.id_rol
-            LEFT JOIN eps e ON u.id_eps = e.id_eps
-            LEFT JOIN grupo_sanguineo gs ON u.id_grupo_sanguineo = gs.id_grupo_sanguineo
-            LEFT JOIN barrio b ON u.id_barrio = b.id_barrio;
+            LEFT JOIN rol r
+                ON u.Id_Rol = r.Id_Rol
+            LEFT JOIN eps e
+                ON u.Id_EPS = e.Id_EPS
+            LEFT JOIN grupo_sanguineo gs
+                ON u.Id_Grupo_Sanguineo = gs.Id_GRUPO_SANGUINEO
+            LEFT JOIN barrio b
+                ON u.Id_Barrio = b.Id_Barrio;
         ");
 
-        // Vista 2: Directorio Activo y de Contacto
+        // Vista 2: Directorio de usuarios y contacto
         DB::statement("
             CREATE OR REPLACE VIEW vista_usuarios_directorio AS
-            SELECT 
-                id_usuario AS usuario_id,
-                nombre AS usuario_nombre,
-                apellido AS usuario_apellido,
-                correo AS usuario_correo,
-                telefono AS usuario_telefono,
-                direccion AS usuario_direccion
-            FROM usuarios;
+            SELECT
+                u.Id_usuario AS usuario_id,
+                u.Nombres AS usuario_nombre,
+                u.Apellidos AS usuario_apellido,
+                u.Correo AS usuario_correo,
+                u.Numero_Telefono AS usuario_telefono,
+                b.Direccion AS usuario_direccion
+            FROM usuarios u
+            LEFT JOIN barrio b
+                ON u.Id_Barrio = b.Id_Barrio;
         ");
 
-        // Vista 3: Estadística Demográfica Básica
+        // Vista 3: Estadistica de usuarios por rol
         DB::statement("
             CREATE OR REPLACE VIEW vista_usuarios_estadistica AS
-            SELECT 
-                u.id_rol AS rol_id,
-                r.nombre_rol AS rol_nombre,
-                COUNT(u.id_usuario) AS total_usuarios
+            SELECT
+                u.Id_Rol AS rol_id,
+                r.Tipo AS rol_nombre,
+                COUNT(u.Id_usuario) AS total_usuarios
             FROM usuarios u
-            LEFT JOIN rol r ON u.id_rol = r.id_rol
-            GROUP BY u.id_rol, r.nombre_rol;
+            LEFT JOIN rol r
+                ON u.Id_Rol = r.Id_Rol
+            GROUP BY
+                u.Id_Rol,
+                r.Tipo;
         ");
     }
 

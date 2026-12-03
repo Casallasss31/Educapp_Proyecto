@@ -7,37 +7,39 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Vista 1: Detalle Enriquecido del Rol
+        // Vista 1: Detalle del Rol
         DB::statement("
             CREATE OR REPLACE VIEW vista_rol_detalle AS
-            SELECT 
-                id_rol AS rol_id,
-                nombre_rol AS rol_nombre,
-                descripcion AS rol_descripcion
+            SELECT
+                Id_Rol AS rol_id,
+                Tipo AS rol_nombre
             FROM rol;
         ");
 
-        // Vista 2: Conteo Operativo (Usuarios por Rol)
+        // Vista 2: Conteo de Usuarios por Rol
         DB::statement("
             CREATE OR REPLACE VIEW vista_rol_conteo_usuarios AS
-            SELECT 
-                r.id_rol AS rol_id,
-                r.nombre_rol AS rol_nombre,
-                COUNT(u.id_usuario) AS total_usuarios
+            SELECT
+                r.Id_Rol AS rol_id,
+                r.Tipo AS rol_nombre,
+                COUNT(u.Id_usuario) AS total_usuarios
             FROM rol r
-            LEFT JOIN usuarios u ON u.id_rol = r.id_rol
-            GROUP BY r.id_rol, r.nombre_rol;
+            LEFT JOIN usuarios u ON u.Id_Rol = r.Id_Rol
+            GROUP BY r.Id_Rol, r.Tipo;
         ");
 
-        // Vista 3: Resumen Administrativo (Clasificación básica)
+        // Vista 3: Resumen Administrativo
         DB::statement("
             CREATE OR REPLACE VIEW vista_rol_resumen AS
-            SELECT 
-                id_rol,
-                nombre_rol,
-                CASE 
-                    WHEN LOWER(nombre_rol) LIKE '%admin%' OR LOWER(nombre_rol) LIKE '%rector%' THEN 'Directivo / Alto'
-                    ELSE 'Operativo / Estándar'
+            SELECT
+                Id_Rol,
+                Tipo,
+                CASE
+                    WHEN Tipo IN (
+                        'RECTOR',
+                        'ASISTENTE ADMINISTRATIVO'
+                    ) THEN 'Directivo / Alto'
+                    ELSE 'Operativo / Estandar'
                 END AS nivel_acceso
             FROM rol;
         ");
