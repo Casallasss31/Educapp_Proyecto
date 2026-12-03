@@ -24,16 +24,31 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: educapp
-      MYSQL_ROOT_PASSWORD: "1234"
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
     ports:
       - "3308:3306"
     volumes:
       - educapp_mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p1234"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p\"$$MYSQL_ROOT_PASSWORD\""]
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - red_privada
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: educapp_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8081:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - red_privada
 
@@ -44,7 +59,7 @@ services:
     environment:
       POSTGRES_DB: educapp
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: "1234"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
     ports:
       - "5432:5432"
     volumes:
@@ -60,12 +75,14 @@ services:
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: educapp_pgadmin
-    restart: always
+    restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@educapp.com
-      PGADMIN_DEFAULT_PASSWORD: "1234"
+      PGADMIN_DEFAULT_EMAIL: "${PGADMIN_EMAIL}"
+      PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_PASSWORD}"
     ports:
       - "8082:80"
+    volumes:
+      - educapp_pgadmin_data:/var/lib/pgadmin
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,6 +92,7 @@ services:
 volumes:
   educapp_mysql_data:
   educapp_postgres_data:
+  educapp_pgadmin_data:
 
 networks:
   red_privada:
