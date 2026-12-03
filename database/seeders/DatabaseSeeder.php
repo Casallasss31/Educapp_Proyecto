@@ -18,7 +18,12 @@ class DatabaseSeeder extends Seeder
             AreaSeeder::class,
             NotaSeeder::class,
             TipoCertificadoSeeder::class,
-            BarrioSeeder::class
+            BarrioSeeder::class,
+            UsuarioSeeder::class,
+            AcudienteSeeder::class,
+            DocenteSeeder::class,
+            RectorSeeder::class,
+            AsistenteAdministrativoSeeder::class
         ]);
     }
 }
